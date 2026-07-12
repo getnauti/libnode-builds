@@ -208,8 +208,8 @@ runs:
               # GCC 13 on arm64 enforces strict NEON vector type checks that
               # V8's simd.cc doesn't comply with (uint8x16_t -> uint16x8_t etc.)
               echo "CXXFLAGS_host=-flax-vector-conversions" >> $GITHUB_ENV
-              CFLAGS="$CFLAGS -L/usr/lib/gcc/aarch64-linux-gnu/13"
-              CXXFLAGS="$CXXFLAGS -L/usr/lib/gcc/aarch64-linux-gnu/13"
+              CFLAGS="$CFLAGS -L/usr/lib/gcc/aarch64-linux-gnu/13 -g0"
+              CXXFLAGS="$CXXFLAGS -L/usr/lib/gcc/aarch64-linux-gnu/13 -g0"
               echo "LDFLAGS=$LDFLAGS -L/usr/lib/gcc/aarch64-linux-gnu/13" >> $GITHUB_ENV
               ;;
             x64)
@@ -218,8 +218,8 @@ runs:
               echo "CXX=x86_64-linux-musl-g++" >> $GITHUB_ENV
               echo "CC_host=gcc" >> $GITHUB_ENV
               echo "CXX_host=g++" >> $GITHUB_ENV
-              CFLAGS="$CFLAGS -L/usr/lib/gcc/x86_64-linux-gnu/13 -mevex512 -mavx512bw"
-              CXXFLAGS="$CXXFLAGS -L/usr/lib/gcc/x86_64-linux-gnu/13 -mevex512 -mavx512bw"
+              CFLAGS="$CFLAGS -L/usr/lib/gcc/x86_64-linux-gnu/13 -mevex512 -mavx512bw -g0"
+              CXXFLAGS="$CXXFLAGS -L/usr/lib/gcc/x86_64-linux-gnu/13 -mevex512 -mavx512bw -g0"
               echo "LDFLAGS=$LDFLAGS -L/usr/lib/gcc/x86_64-linux-gnu/13" >> $GITHUB_ENV
               ;;
           esac
