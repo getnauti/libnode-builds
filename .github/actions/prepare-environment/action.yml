@@ -98,7 +98,20 @@ runs:
         mkdir -p ${{ github.workspace }}/.bin
         cat > ${{ github.workspace }}/.bin/x86_64-linux-musl-gcc <<'EOF'
         #!/bin/bash
-        exec zig cc -target x86_64-linux-musl "$@"
+        # Node's configure probes OpenSSL macros with `-E -dM ... -`.
+        # Zig does not infer C for stdin here, so force it explicitly to
+        # include musl's libc headers (for example, <stdlib.h>).
+        macro_probe=false
+        for arg in "$@"; do
+          case "$arg" in
+            -dM) macro_probe=true ;;
+          esac
+        done
+        if [ "$macro_probe" = "true" ]; then
+          exec zig cc -target x86_64-linux-musl -x c "$@"
+        else
+          exec zig cc -target x86_64-linux-musl "$@"
+        fi
         EOF
         cat > ${{ github.workspace }}/.bin/x86_64-linux-musl-g++ <<'EOF'
         #!/bin/bash
@@ -106,7 +119,20 @@ runs:
         EOF
         cat > ${{ github.workspace }}/.bin/aarch64-linux-musl-gcc <<'EOF'
         #!/bin/bash
-        exec zig cc -target aarch64-linux-musl "$@"
+        # Node's configure probes OpenSSL macros with `-E -dM ... -`.
+        # Zig does not infer C for stdin here, so force it explicitly to
+        # include musl's libc headers (for example, <stdlib.h>).
+        macro_probe=false
+        for arg in "$@"; do
+          case "$arg" in
+            -dM) macro_probe=true ;;
+          esac
+        done
+        if [ "$macro_probe" = "true" ]; then
+          exec zig cc -target aarch64-linux-musl -x c "$@"
+        else
+          exec zig cc -target aarch64-linux-musl "$@"
+        fi
         EOF
         cat > ${{ github.workspace }}/.bin/aarch64-linux-musl-g++ <<'EOF'
         #!/bin/bash
