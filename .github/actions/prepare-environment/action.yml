@@ -89,7 +89,9 @@ runs:
       if: ${{ inputs.os == 'darwin' && inputs.arch == 'x64' }}
       run: |
         pip install setuptools
-        brew install ccache make
+        # Homebrew does not publish an Intel Sequoia bottle for ccache.
+        # Installing it would trigger an unsupported Tier 3 source build.
+        brew install make
 
     # add missing distutils package to python 3.12, plus ccache and GNU make v4
     # (GNU make v4 fixes `make -j N`: https://github.com/nodejs/node/issues/53176#issuecomment-2134740862)
@@ -306,7 +308,9 @@ runs:
           echo "AR=ar" >> $GITHUB_ENV
           echo "RANLIB=ranlib" >> $GITHUB_ENV
           echo "$(brew --prefix)/opt/make/libexec/gnubin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix)/opt/ccache/libexec" >> "$GITHUB_PATH"
+          if [[ "$ARCH" == "arm64" ]]; then
+            echo "$(brew --prefix)/opt/ccache/libexec" >> "$GITHUB_PATH"
+          fi
           JOBS=$(sysctl -n hw.ncpu)
           BUILD_ARGS="$BUILD_ARGS --with-intl=small-icu"
         else
