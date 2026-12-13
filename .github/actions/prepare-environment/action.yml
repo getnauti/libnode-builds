@@ -25,6 +25,42 @@ runs:
         mv node-${{ inputs.node_version }} node
         rm node.tar.gz
 
+    - name: Patch Windows Rust synchronization library
+      shell: pwsh
+      if: ${{ inputs.os == 'windows' }}
+      run: |
+        $cratesGyp = "node/deps/crates/crates.gyp"
+        if (-not (Test-Path -LiteralPath $cratesGyp)) {
+          Write-Host "Rust crates build not present; skipping."
+          exit 0
+        }
+
+        $content = Get-Content -LiteralPath $cratesGyp -Raw
+        if ($content -match "'-lsynchronization'") {
+          Write-Host "synchronization.lib is already linked; skipping."
+          exit 0
+        }
+
+        # Rust std uses WaitOnAddress/WakeByAddress*, which live in
+        # synchronization.lib. node_crates is linked by gyp/lld-link, so the
+        # library must be listed explicitly.
+        $match = [regex]::Match(
+          $content,
+          "(?m)^(?<indent>[ \t]*)'-lntdll',(?<newline>\r?\n)")
+        if (-not $match.Success) {
+          throw "Could not find the Windows crates library list in $cratesGyp."
+        }
+
+        $indent = $match.Groups["indent"].Value
+        $newline = $match.Groups["newline"].Value
+        $replacement =
+          "${indent}'-lntdll',${newline}" +
+          "${indent}'-lsynchronization',${newline}"
+        $content = $content.Substring(0, $match.Index) +
+          $replacement +
+          $content.Substring($match.Index + $match.Length)
+        Set-Content -LiteralPath $cratesGyp -Value $content -NoNewline
+
     - name: Install dependencies (Linux)
       shell: bash
       if: ${{ inputs.os != 'windows' && inputs.os != 'darwin' }}
