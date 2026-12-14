@@ -282,7 +282,10 @@ runs:
               echo "CXX=x86_64-linux-musl-g++" >> $GITHUB_ENV
               echo "CC_host=gcc" >> $GITHUB_ENV
               echo "CXX_host=g++" >> $GITHUB_ENV
-              CFLAGS="$CFLAGS -L/usr/lib/gcc/x86_64-linux-gnu/13 -mevex512 -mavx512bw"
+              # Zig's compiler runtime does not provide __cpu_model, which
+              # HdrHistogram's AVX2 runtime dispatch references. This target
+              # already enables AVX-512, so use the scalar percentile fallback.
+              CFLAGS="$CFLAGS -L/usr/lib/gcc/x86_64-linux-gnu/13 -mevex512 -mavx512bw -DHDR_DISABLE_AVX2"
               CXXFLAGS="$CXXFLAGS -L/usr/lib/gcc/x86_64-linux-gnu/13 -mevex512 -mavx512bw"
               echo "LDFLAGS=$LDFLAGS -L/usr/lib/gcc/x86_64-linux-gnu/13" >> $GITHUB_ENV
               ;;
